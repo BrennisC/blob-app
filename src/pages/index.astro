@@ -1,0 +1,304 @@
+---
+import Layout from "../layouts/Layout.astro";
+import { Icon } from "astro-icon/components";
+---
+
+<Layout>
+  <div
+    class="min-h-screen bg-gradient-to-br from-[#003366] via-[#007FFF] to-[#00A4EF]"
+  >
+    <!-- Header -->
+    <header class="pt-12 pb-8 px-6">
+      <div class="max-w-7xl mx-auto">
+        <div class="flex items-center gap-3 mb-4">
+          <Icon name="azure" class="w-12 h-12 text-white" />
+          <h1 class="text-5xl font-bold text-white">Azure</h1>
+        </div>
+        <div class="text-xl text-blue-50">
+          <Icon name="blobstorage" class="w-12 h-12 text-white" />
+          <p>Blob Storage Image Gallery</p>
+          <p>Sube tus imágenes y accedelas desde Azure Blob Storage</p>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="px-6 pb-12">
+      <div class="max-w-7xl mx-auto">
+        <!-- Upload Section -->
+        <section class="mb-12">
+          <div
+            id="uploadArea"
+            class="upload-area bg-gradient-to-br from-[#003366]/10 to-[#00A4EF]/10 border-2 border-dashed border-[#007FFF]/50 rounded-2xl p-12 text-center backdrop-blur-sm"
+          >
+            <div class="flex flex-col items-center gap-6">
+              <div
+                class="w-20 h-20 bg-white/30 backdrop-blur-sm rounded-full flex items-center justify-center border-2 border-white/50"
+              >
+                <svg
+                  class="w-10 h-10 text-white"
+                  fill="none"
+                  stroke="currentColor"
+                  viewBox="0 0 24 24"
+                >
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="2"
+                    d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"
+                  ></path>
+                </svg>
+              </div>
+
+              <div>
+                <h2 class="text-2xl font-bold text-white mb-2">
+                  Sube tus imágenes
+                </h2>
+                <p class="text-blue-50">
+                  Arrastra y suelta o haz clic para seleccionar archivos
+                </p>
+                <p class="text-sm text-blue-100 mt-2">
+                  Soporta: JPG, PNG, WebP, GIF
+                </p>
+              </div>
+
+              <input
+                type="file"
+                id="fileInput"
+                accept="image/*"
+                class="hidden"
+              />
+
+              <button
+                id="selectButton"
+                class="px-8 py-3 bg-gradient-to-r from-[#003366] to-[#00A4EF] text-white font-semibold rounded-lg hover:from-[#003366] hover:to-[#00A4EF] transition-all duration-300 shadow-lg hover:shadow-xl transform hover:scale-105"
+              >
+                Select Image
+              </button>
+
+              <!-- Upload Status -->
+              <div id="uploadStatus" class="hidden mt-4">
+                <div class="flex items-center gap-3 text-white">
+                  <div class="spinner"></div>
+                  <span>Subiendo...</span>
+                </div>
+              </div>
+
+              <!-- Error Message -->
+              <div
+                id="errorMessage"
+                class="hidden mt-4 p-4 bg-red-500/20 border border-red-500/50 rounded-lg text-red-200"
+              >
+              </div>
+
+              <!-- Success Message -->
+              <div
+                id="successMessage"
+                class="hidden mt-4 p-4 bg-green-500/20 border border-green-500/50 rounded-lg text-green-200"
+              >
+                ✓ Imágen subida exitosamente!
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Gallery Section -->
+        <section>
+          <div class="flex items-center justify-between mb-6">
+            <h2 class="text-3xl font-bold text-white">Galería de imágenes</h2>
+            <button
+              id="refreshButton"
+              class="px-6 py-2 bg-white/10 text-white rounded-lg hover:bg-white/20 transition-all duration-300 backdrop-blur-sm border border-white/20"
+            >
+              Refrescar
+            </button>
+          </div>
+
+          <!-- Loading State -->
+          <div id="galleryLoading" class="text-center py-12">
+            <div class="inline-flex items-center gap-3 text-purple-200">
+              <div class="spinner"></div>
+              <span>Cargando imágenes...</span>
+            </div>
+          </div>
+
+          <!-- Empty State -->
+          <div id="emptyState" class="hidden text-center py-12">
+            <div class="text-purple-300 text-lg">
+              No hay imágenes. Sube tu primera imagen para comenzar!
+            </div>
+          </div>
+
+          <!-- Gallery Grid -->
+          <div id="gallery" class="gallery-grid hidden">
+            <!-- Images will be inserted here dynamically -->
+          </div>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    // DOM Elements
+    const uploadArea = document.getElementById("uploadArea") as HTMLDivElement;
+    const fileInput = document.getElementById("fileInput") as HTMLInputElement;
+    const selectButton = document.getElementById(
+      "selectButton"
+    ) as HTMLButtonElement;
+    const uploadStatus = document.getElementById(
+      "uploadStatus"
+    ) as HTMLDivElement;
+    const errorMessage = document.getElementById(
+      "errorMessage"
+    ) as HTMLDivElement;
+    const successMessage = document.getElementById(
+      "successMessage"
+    ) as HTMLDivElement;
+    const gallery = document.getElementById("gallery") as HTMLDivElement;
+    const galleryLoading = document.getElementById(
+      "galleryLoading"
+    ) as HTMLDivElement;
+    const emptyState = document.getElementById("emptyState") as HTMLDivElement;
+    const refreshButton = document.getElementById(
+      "refreshButton"
+    ) as HTMLButtonElement;
+
+    // Upload functionality
+    selectButton.addEventListener("click", () => {
+      fileInput.click();
+    });
+
+    fileInput.addEventListener("change", async (e) => {
+      const file = (e.target as HTMLInputElement).files?.[0];
+      if (file) {
+        await uploadFile(file);
+      }
+    });
+
+    // Drag and drop
+    uploadArea.addEventListener("dragover", (e) => {
+      e.preventDefault();
+      uploadArea.classList.add("drag-over");
+    });
+
+    uploadArea.addEventListener("dragleave", () => {
+      uploadArea.classList.remove("drag-over");
+    });
+
+    uploadArea.addEventListener("drop", async (e) => {
+      e.preventDefault();
+      uploadArea.classList.remove("drag-over");
+
+      const file = e.dataTransfer?.files[0];
+      if (file && file.type.startsWith("image/")) {
+        await uploadFile(file);
+      } else {
+        showError("Please drop an image file");
+      }
+    });
+
+    // Upload file function
+    async function uploadFile(file: File) {
+      hideMessages();
+      uploadStatus.classList.remove("hidden");
+      selectButton.disabled = true;
+
+      try {
+        const formData = new FormData();
+        formData.append("image", file);
+
+        const response = await fetch("/api/upload", {
+          method: "POST",
+          body: formData,
+        });
+
+        const data = await response.json();
+
+        if (!response.ok) {
+          throw new Error(data.error || "Upload failed");
+        }
+
+        successMessage.classList.remove("hidden");
+        fileInput.value = "";
+
+        // Refresh gallery after successful upload
+        setTimeout(() => {
+          loadImages();
+          successMessage.classList.add("hidden");
+        }, 2000);
+      } catch (error) {
+        showError(error instanceof Error ? error.message : "Upload failed");
+      } finally {
+        uploadStatus.classList.add("hidden");
+        selectButton.disabled = false;
+      }
+    }
+
+    // Load images function
+    async function loadImages() {
+      galleryLoading.classList.remove("hidden");
+      gallery.classList.add("hidden");
+      emptyState.classList.add("hidden");
+
+      try {
+        const response = await fetch("/api/images");
+        const data = await response.json();
+
+        if (!response.ok) {
+          throw new Error(data.error || "Failed to load images");
+        }
+
+        galleryLoading.classList.add("hidden");
+
+        if (data.images.length === 0) {
+          emptyState.classList.remove("hidden");
+        } else {
+          gallery.classList.remove("hidden");
+          renderGallery(data.images);
+        }
+      } catch (error) {
+        galleryLoading.classList.add("hidden");
+        showError(
+          error instanceof Error ? error.message : "Failed to load images"
+        );
+      }
+    }
+
+    // Render gallery
+    function renderGallery(images: any[]) {
+      gallery.innerHTML = images
+        .map(
+          (image) => `
+        <div class="gallery-item bg-slate-800 shadow-xl">
+          <img 
+            src="${image.url}" 
+            alt="${image.name}"
+            loading="lazy"
+          />
+        </div>
+      `
+        )
+        .join("");
+    }
+
+    // Helper functions
+    function showError(message: string) {
+      errorMessage.textContent = message;
+      errorMessage.classList.remove("hidden");
+      setTimeout(() => {
+        errorMessage.classList.add("hidden");
+      }, 5000);
+    }
+
+    function hideMessages() {
+      errorMessage.classList.add("hidden");
+      successMessage.classList.add("hidden");
+    }
+
+    // Refresh button
+    refreshButton.addEventListener("click", loadImages);
+
+    // Load images on page load
+    loadImages();
+  </script>
+</Layout>

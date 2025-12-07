@@ -1,0 +1,75 @@
+---
+import "../global.css";
+
+export interface Props {
+  title?: string;
+  description?: string;
+}
+
+const {
+  title = "Cloud Computing Blob Storage",
+  description = "Aprende qué es Azure Blob Storage, cómo funciona y cómo usarlo para almacenar archivos en la nube.",
+} = Astro.props;
+
+const siteName = "Cloud Computing Blob Storage";
+const url = Astro.url.href;
+const fullTitle = `${title} | ${siteName}`;
+---
+
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+
+    <title>{fullTitle}</title>
+
+    <!-- SEO básico -->
+    <meta name="description" content={description} />
+    <meta name="author" content="Cloud Computing Blob Storage" />
+    <link rel="canonical" href={url} />
+    <meta name="theme-color" content="#007FFF" />
+
+    <!-- Favicon -->
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+
+    <!-- Open Graph (para compartir en redes) -->
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:site_name" content={siteName} />
+    <meta property="og:url" content={url} />
+    <!-- Cambia esta imagen cuando tengas un banner -->
+    <meta property="og:image" content={`${Astro.site?.href || ""}og-image.png`} />
+
+    <!-- Twitter Card -->
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={fullTitle} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={`${Astro.site?.href || ""}og-image.png`} />
+
+    <!-- JSON-LD básico para SEO (WebSite) -->
+    <script type="application/ld+json">
+      {JSON.stringify({
+        "@context": "https://schema.org",
+        "@type": "WebSite",
+        name: siteName,
+        url,
+        description,
+      })}
+    </script>
+  </head>
+
+  <body class="bg-gray-50">
+    <slot />
+  </body>
+</html>
+
+<style is:inline>
+  html,
+  body {
+    margin: 0;
+    width: 100%;
+    height: 100%;
+  }
+</style>
